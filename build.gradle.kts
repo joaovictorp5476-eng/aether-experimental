@@ -12,9 +12,9 @@ plugins {
 }
 
 subprojects {
-    val kotlinCompileTasks = tasks.withType<org.jetbrains.kotlin.gradle.tasks.KotlinCompile>().configureEach {
-        kotlinOptions {
-            freeCompilerArgs = freeCompilerArgs + "-Xskip-metadata-version-check"
+    tasks.withType<org.jetbrains.kotlin.gradle.tasks.KotlinCompile>().configureEach {
+        compilerOptions {
+            freeCompilerArgs += "-Xskip-metadata-version-check"
         }
     }
 }
