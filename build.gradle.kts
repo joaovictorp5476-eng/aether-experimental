@@ -10,3 +10,11 @@ plugins {
     alias(libs.plugins.room) apply false
     alias(libs.plugins.posthog.android) apply false
 }
+
+subprojects {
+    val kotlinCompileTasks = tasks.withType<org.jetbrains.kotlin.gradle.tasks.KotlinCompile>().configureEach {
+        kotlinOptions {
+            freeCompilerArgs = freeCompilerArgs + "-Xskip-metadata-version-check"
+        }
+    }
+}
