@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Modo experimental -->
+    <string name="exp_title">Experimental</string>
+    <string name="exp_keepalive_title">Nao deixar o Aether morrer (keep-alive)</string>
+    <string name="exp_keepalive_subtitle">Solicita isencao de otimizacao de bateria e mantem um servico em primeiro plano ativo</string>
+    <string name="exp_bubble_title">Bolinha flutuante + Acessibilidade</string>
+    <string name="exp_bubble_subtitle">Sobrepoe uma bolinha sobre outras apps para assumir/parar o agente; requer servico de acessibilidade</string>
+    <string name="exp_shizuku_title">Tela virtual por Shizuku (background)</string>
+    <string name="exp_shizuku_subtitle">Ja integrada: PhoneUseAccessibilityService + AetherAgentModeShizukuService (VirtualDisplay)</string>
+    <string name="exp_grant_permission">Conceder permissao</string>
+    <string name="accessibility_service_description">Permite ao Aether ler o conteudo da tela e interagir com outros apps quando a bolinha flutuante e o modo experimental estao ativos.</string>
+</resources>

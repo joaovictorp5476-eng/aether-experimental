@@ -1,0 +1,39 @@
+name: Build Aether Experimental APK
+
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Build release APK
+        run: ./gradlew :app:assembleRelease
+
+      - name: Sign the APK
+        run: |
+          apksigner sign --ks aether.keystore --ks-key-alias aether \
+            --ks-pass pass:aether123 \
+            --key-pass pass:aether123 \
+            --out Aether-v3.3-experimental.apk \
+            app/build/outputs/apk/release/app-release-unsigned.apk
+
+      - name: Upload APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: aether-experimental-apk
+          path: Aether-v3.3-experimental.apk
