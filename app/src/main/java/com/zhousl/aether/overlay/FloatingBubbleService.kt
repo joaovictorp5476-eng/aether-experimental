@@ -15,19 +15,14 @@ import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.TextView
 import androidx.core.content.ContextCompat
+import com.zhousl.aether.MainActivity
 import com.zhousl.aether.R
-import com.zhousl.aether.ui.MainActivity
 
 /**
  * FloatingBubbleService
  *
  * Exibe uma bolinha flutuante sobre outras apps (requer SYSTEM_ALERT_WINDOW).
  * Referencia: capsula flutuante do Mika / janela flutuante do agent vScreen.
- *
- * Comportamento:
- *   - Arrastavel: o usuario pode reposicionar a bolinha na tela.
- *   - Toque curto: abre o Aether / traz o agente para a frente.
- *   - O servico roda em foreground para nao ser morto enquanto a bolinha esta visivel.
  */
 class FloatingBubbleService : Service() {
 
@@ -35,8 +30,8 @@ class FloatingBubbleService : Service() {
     private var bubbleView: View? = null
     private var bubbleParams: WindowManager.LayoutParams? = null
 
-    private var initialX = 0f
-    private var initialY = 0f
+    private var initialX = 0
+    private var initialY = 0
     private var initialTouchX = 0f
     private var initialTouchY = 0f
 
@@ -65,7 +60,6 @@ class FloatingBubbleService : Service() {
             setBackgroundColor(ContextCompat.getColor(context, android.R.color.holo_blue_dark))
         }
 
-        val closeIcon = bubbleView?.findViewById<ImageView>(R.id.bubble_close)
         val label = bubbleView?.findViewById<TextView>(R.id.bubble_label)
         label?.text = "Aether"
 
@@ -88,8 +82,9 @@ class FloatingBubbleService : Service() {
 
         // Toque: abrir o Aether / trazer agente para frente
         bubbleView?.setOnClickListener { v ->
-            val launch = Intent(context, MainActivity::class.java)
-                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP)
+            val launch = Intent(context, MainActivity::class.java).apply {
+                addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP)
+            }
             context.startActivity(launch)
             v.performHapticFeedback(android.view.HapticFeedbackConstants.VIRTUAL_KEY)
         }
@@ -98,8 +93,8 @@ class FloatingBubbleService : Service() {
         bubbleView?.setOnTouchListener { _, event ->
             when (event.action) {
                 MotionEvent.ACTION_DOWN -> {
-                    initialX = bubbleParams?.x ?: 0f
-                    initialY = bubbleParams?.y ?: 0f
+                    initialX = bubbleParams?.x ?: 0
+                    initialY = bubbleParams?.y ?: 0
                     initialTouchX = event.rawX
                     initialTouchY = event.rawY
                     true

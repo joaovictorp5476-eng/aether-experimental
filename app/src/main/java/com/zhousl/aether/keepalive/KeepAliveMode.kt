@@ -3,10 +3,16 @@ package com.zhousl.aether.keepalive
 import android.app.Application
 import android.app.NotificationChannel
 import android.app.NotificationManager
+import android.app.PendingIntent
+import android.app.Service
 import android.content.Context
+import android.content.Intent
+import android.content.pm.PackageManager
 import android.os.Build
 import android.provider.Settings
 import androidx.core.app.ServiceCompat
+import androidx.core.app.NotificationCompat
+import androidx.core.content.ContextCompat
 
 /**
  * KeepAliveMode
@@ -14,8 +20,6 @@ import androidx.core.app.ServiceCompat
  * Impede que o Aether seja morto pelo sistema em background:
  *   1. Solicita isencao de otimizacao de bateria (REQUEST_IGNORE_BATTERY_OPTIMIZATIONS)
  *   2. Inicia um foreground service de tipo especial para manter o processo vivo
- *
- * Referencia: comportamento "nao deixar morrer" do agent vScreen / Mika via Shizuku.
  */
 object KeepAliveMode {
 
@@ -26,8 +30,8 @@ object KeepAliveMode {
     fun isBatteryOptimizationDisabled(context: Context): Boolean {
         return if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
             val pm = context.packageManager
-            if (!pm.packageHasRequestedPermission(context.packageName,
-                android.Manifest.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS)) {
+            if (pm.checkSelfPermission(android.Manifest.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS)
+                != PackageManager.PERMISSION_GRANTED) {
                 false
             } else {
                 val powerManager = context.getSystemService(Context.POWER_SERVICE) as android.os.PowerManager
@@ -57,7 +61,6 @@ object KeepAliveMode {
     /**
      * Inicia um foreground service de tipo especial (dataSync) vinculado ao KeepAliveMode,
      * elevando a prioridade do processo para reduzir a chance de ser morto pelo sistema.
-     * Deve ser chamado a partir de um Service (ex.: KeepAliveForegroundService).
      */
     fun startForegroundSpecial(service: Service) {
         val nm = service.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
@@ -67,7 +70,7 @@ object KeepAliveMode {
             )
         }
 
-        val notification = androidx.core.app.NotificationCompat.Builder(service, CHANNEL_ID)
+        val notification = NotificationCompat.Builder(service, CHANNEL_ID)
             .setContentTitle("Aether - Modo experimental")
             .setContentText("Tela virtual e keep-alive ativos em background")
             .setSmallIcon(android.R.drawable.ic_dialog_info)
@@ -76,14 +79,11 @@ object KeepAliveMode {
 
         ServiceCompat.startForeground(
             service,
-            FOREGROUND_SERVICE_SPECIAL_TYPE,
+            1,
             notification,
-            ServiceCompat.FOREGROUND_SERVICE_SPECIAL_TYPE
+            ServiceCompat.FOREGROUND_SERVICE_TYPE_DATA_SYNC
         )
     }
-
-    /** Tipo especial de foreground service (sem camera/mic/localizacao - apenas manter vivo). */
-    private const val FOREGROUND_SERVICE_SPECIAL_TYPE = ServiceCompat.FOREGROUND_SERVICE_TYPE_DATA_SYNC
 
     /** Inicializa o keep-alive no nivel da Application (chamado em AetherApplication.onCreate). */
     fun init(app: Application) {

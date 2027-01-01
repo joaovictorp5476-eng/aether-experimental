@@ -1,5 +1,6 @@
 package com.zhousl.aether.experimental
 
+import android.app.Activity
 import android.content.Context
 import android.content.Intent
 import android.os.Bundle
@@ -10,33 +11,37 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.weight
+import androidx.compose.foundation.layout.Alignment
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.ui.Alignment as ComposeAlignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.platform.LocalContext
 import com.zhousl.aether.keepalive.KeepAliveMode
 import com.zhousl.aether.overlay.AccessibilityGate
 import com.zhousl.aether.overlay.FloatingBubbleService
 import com.zhousl.aether.phoneuse.PhoneUseAccessibilityService
-import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.collectAsStateWithLifecycle
+import kotlinx.coroutines.flow.MutableStateFlow
 
 /**
  * ExperimentalTabActivity
  *
  * Tela da aba experimental do Aether. Concentra os switches para as funcionalidades
- * adicionais (baseadas no agent vScreen / Mika):
- *   1. Tela virtual por Shizuku (ja implementada em AetherAgentModeShizukuService + PhoneUseAccessibilityService)
- *   2. Keep-alive / nao deixar o Aether morrer (KeepAliveMode)
- *   3. Bolinha flutuante + Acessibilidade (FloatingBubbleService + PhoneUseAccessibilityService)
- *
- * Cada funcionalidade inicia/para seu servico e solicita a permissao do sistema quando necessario.
+ * adicionais (baseadas no agent vScreen / Mika).
  */
 class ExperimentalTabActivity : ComponentActivity() {
 
@@ -50,15 +55,16 @@ class ExperimentalTabActivity : ComponentActivity() {
         bubbleActive.value = FloatingBubbleService.canDrawOverlays(this)
 
         setContent {
+            val context = LocalContext.current
             ScaffoldExperimental(
-                context = this@ExperimentalTabActivity,
+                context = context,
                 onKeepAliveChanged = { enabled -> toggleKeepAlive(enabled) },
                 onBubbleChanged = { enabled -> toggleBubble(enabled) },
                 keepAliveActive = keepAliveActive,
                 bubbleActive = bubbleActive,
-                accessibilityEnabled = PhoneUseAccessibilityService.isEnabled(this),
+                accessibilityEnabled = PhoneUseAccessibilityService.isEnabled(context),
                 onOpenAccessibilitySettings = {
-                    PhoneUseAccessibilityService.openSettings(this)
+                    PhoneUseAccessibilityService.openSettings(context)
                 },
             )
         }
@@ -101,7 +107,7 @@ class ExperimentalTabActivity : ComponentActivity() {
 
 @Composable
 private fun ScaffoldExperimental(
-    context: Context,
+    context: android.content.Context,
     onKeepAliveChanged: (Boolean) -> Unit,
     onBubbleChanged: (Boolean) -> Unit,
     keepAliveActive: StateFlow<Boolean>,
@@ -126,7 +132,6 @@ private fun ScaffoldExperimental(
             subtitle = "Solicita isencao de otimizacao de bateria e mantem um servico em primeiro plano ativo",
             checked = keepAlive,
             onCheckedChange = onKeepAliveChanged,
-            requiresPermission = android.Manifest.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS,
             permissionGranted = KeepAliveMode.isBatteryOptimizationDisabled(context),
             onOpenSettings = {
                 context.startActivity(
@@ -143,7 +148,6 @@ private fun ScaffoldExperimental(
             subtitle = "Sobrepoe uma bolinha sobre outras apps para assumir/parar o agente; requer servico de acessibilidade",
             checked = bubble && accessibilityEnabled,
             onCheckedChange = onBubbleChanged,
-            requiresPermission = android.permission.SYSTEM_ALERT_WINDOW,
             permissionGranted = Settings.canDrawOverlays(context) && accessibilityEnabled,
             onOpenSettings = {
                 if (!Settings.canDrawOverlays(context)) {
@@ -161,7 +165,6 @@ private fun ScaffoldExperimental(
             subtitle = "Ja integrada: PhoneUseAccessibilityService + AetherAgentModeShizukuService (VirtualDisplay)",
             checked = true,
             onCheckedChange = {},
-            requiresPermission = "moe.shizuku.manager.permission.API_V23",
             permissionGranted = true,
             onOpenSettings = {},
         )
@@ -174,21 +177,20 @@ private fun ExperimentalRow(
     subtitle: String,
     checked: Boolean,
     onCheckedChange: (Boolean) -> Unit,
-    requiresPermission: String,
     permissionGranted: Boolean,
     onOpenSettings: () -> Unit,
 ) {
-    val canToggle = rememberUpdatedState(permissionGranted)
-    androidx.compose.material3.Row(
+    val canToggle = remember { permissionGranted }
+    Row(
         modifier = Modifier.fillMaxWidth(),
-        verticalAlignment = androidx.compose.foundation.layout.Alignment.CenterVertically,
+        verticalAlignment = ComposeAlignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(8.dp)
     ) {
         Text(text = title, style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
         Switch(
-            checked = checked && canToggle.currentValue,
-            onCheckedChange = { if (canToggle.currentValue) onCheckedChange(it) },
-            enabled = canToggle.currentValue
+            checked = checked && canToggle,
+            onCheckedChange = { if (canToggle) onCheckedChange(it) },
+            enabled = canToggle
         )
     }
     Text(
@@ -199,7 +201,7 @@ private fun ExperimentalRow(
     if (!permissionGranted) {
         androidx.compose.material3.TextButton(
             onClick = onOpenSettings,
-            modifier = Modifier.align(androidx.compose.ui.Alignment.Start)
+            modifier = Modifier.align(ComposeAlignment.Start)
         ) {
             Text("Conceder permissao")
         }
