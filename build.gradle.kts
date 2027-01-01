@@ -15,6 +15,7 @@ subprojects {
     tasks.withType<org.jetbrains.kotlin.gradle.tasks.KotlinCompile>().configureEach {
         compilerOptions {
             freeCompilerArgs.add("-Xskip-metadata-version-check")
+            freeCompilerArgs.add("-opt-in=androidx.compose.material3.ExperimentalMaterialApi")
         }
     }
 }
