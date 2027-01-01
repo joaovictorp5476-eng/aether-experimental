@@ -14,7 +14,7 @@ plugins {
 subprojects {
     tasks.withType<org.jetbrains.kotlin.gradle.tasks.KotlinCompile>().configureEach {
         compilerOptions {
-            freeCompilerArgs += "-Xskip-metadata-version-check"
+            freeCompilerArgs.add("-Xskip-metadata-version-check")
         }
     }
 }
