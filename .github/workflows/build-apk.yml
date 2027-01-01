@@ -20,6 +20,17 @@ jobs:
 
       - name: Set up Android SDK
         uses: android-actions/setup-android@v3
+        with:
+          api-level: 35
+          target: google_apis
+          build-tools: 35.0.0
+          cmake: 3.22.1
+          ndk: 27.2.12479018
+          platform-tools: true
+          emulator: false
+
+      - name: Accept SDK licenses
+        run: yes | $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager --licenses || true
 
       - name: Build release APK
         run: ./gradlew :app:assembleRelease
