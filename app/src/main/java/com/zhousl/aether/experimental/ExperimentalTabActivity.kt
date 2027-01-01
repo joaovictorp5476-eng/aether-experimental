@@ -28,6 +28,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import com.zhousl.aether.keepalive.KeepAliveMode
 import com.zhousl.aether.overlay.FloatingBubbleService
+import com.zhousl.aether.overlay.openOverlaySettings
 import com.zhousl.aether.phoneuse.PhoneUseAccessibilityService
 import kotlinx.coroutines.flow.MutableStateFlow
 
@@ -79,7 +80,7 @@ class ExperimentalTabActivity : ComponentActivity() {
         val intent = Intent(this, FloatingBubbleService::class.java)
         if (enabled) {
             if (!Settings.canDrawOverlays(this)) {
-                FloatingBubbleService.openOverlaySettings(this)
+                openOverlaySettings(this)
                 bubbleActive.value = false
                 return
             }

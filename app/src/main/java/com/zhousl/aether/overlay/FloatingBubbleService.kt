@@ -133,3 +133,13 @@ class FloatingBubbleService : Service() {
         context.startActivity(intent)
     }
 }
+
+/** Verifica se a permissao de sobreposicao (SYSTEM_ALERT_WINDOW) esta concedida. */
+fun canDrawOverlays(context: Context): Boolean {
+    return android.provider.Settings.canDrawOverlays(context)
+}
+
+/** Abre a tela do sistema para conceder SYSTEM_ALERT_WINDOW. */
+fun openOverlaySettings(context: Context) {
+    FloatingBubbleService().openOverlaySettings(context)
+}
