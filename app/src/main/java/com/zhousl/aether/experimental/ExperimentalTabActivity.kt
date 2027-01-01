@@ -13,12 +13,10 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.material3.ExperimentalMaterialApi
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.TopAppBar
 import androidx.compose.ui.unit.dp
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
@@ -27,6 +25,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.Alignment
 import com.zhousl.aether.keepalive.KeepAliveMode
 import com.zhousl.aether.overlay.FloatingBubbleService
 import com.zhousl.aether.overlay.openOverlaySettings
@@ -39,7 +38,6 @@ import kotlinx.coroutines.flow.MutableStateFlow
  * Tela da aba experimental do Aether. Concentra os switches para as funcionalidades
  * adicionais (baseadas no agent vScreen / Mika).
  */
-@OptIn(ExperimentalMaterialApi::class)
 class ExperimentalTabActivity : ComponentActivity() {
 
     private val keepAliveActive = MutableStateFlow(false)
@@ -119,7 +117,7 @@ private fun ScaffoldExperimental(
         modifier = Modifier.fillMaxSize().padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
-        TopAppBar(title = { Text("Experimental") })
+        Text(text = "Experimental", style = MaterialTheme.typography.titleLarge, modifier = Modifier.padding(horizontal = 16.dp, top = 8.dp))
 
         ExperimentalRow(
             title = "Nao deixar o Aether morrer (keep-alive)",
