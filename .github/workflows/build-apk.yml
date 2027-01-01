@@ -43,7 +43,7 @@ jobs:
           if [ ! -f aether.keystore ]; then
             keytool -genkeypair -v -keystore aether.keystore -alias aether \
               -keyalg RSA -keysize 2048 -validity 10000 \
-              -keypass pass:aether123 -storepass pass:aether123 \
+              -storepass aether123 -keypass aether123 \
               -dname "CN=Aether, O=Aether, C=US" > /dev/null 2>&1
           fi
 
