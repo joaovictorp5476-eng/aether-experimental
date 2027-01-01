@@ -18,6 +18,7 @@ import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
+import androidx.compose.ui.unit.dp
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -139,7 +140,11 @@ private fun ScaffoldExperimental(
             permissionGranted = Settings.canDrawOverlays(context) && accessibilityEnabled,
             onOpenSettings = {
                 if (!Settings.canDrawOverlays(context)) {
-                    FloatingBubbleService.openOverlaySettings(context)
+                    context.startActivity(
+                        Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION)
+                            .setData(android.net.Uri.parse("package:${context.packageName}"))
+                            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                    )
                 } else {
                     onOpenAccessibilitySettings()
                 }
