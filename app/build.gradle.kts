@@ -133,17 +133,6 @@ android {
         buildConfigField("Boolean", "SHOWCASE_MODE", "false")
     }
 
-    // Force Kotlin stdlib to 2.2.0 to fix metadata mismatch with the Kotlin compiler (2.2.0)
-    // Some transitive dependencies pull kotlin-stdlib 2.4.0 which is incompatible.
-    configurations.all {
-        resolutionStrategy {
-            force("org.jetbrains.kotlin:kotlin-stdlib:2.2.0")
-            force("org.jetbrains.kotlin:kotlin-stdlib-common:2.2.0")
-            force("org.jetbrains.kotlin:kotlin-stdlib-jdk7:2.2.0")
-            force("org.jetbrains.kotlin:kotlin-stdlib-jdk8:2.2.0")
-        }
-    }
-
     signingConfigs {
         create("nightly") {
             if (
