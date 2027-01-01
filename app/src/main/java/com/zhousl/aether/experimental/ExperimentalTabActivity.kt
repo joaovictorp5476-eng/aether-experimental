@@ -117,7 +117,7 @@ private fun ScaffoldExperimental(
         modifier = Modifier.fillMaxSize().padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
-        Text(text = "Experimental", style = MaterialTheme.typography.titleLarge, modifier = Modifier.padding(horizontal = 16.dp, top = 8.dp))
+        Text(text = "Experimental", style = MaterialTheme.typography.titleLarge, modifier = Modifier.padding(start = 16.dp, top = 8.dp, end = 16.dp))
 
         ExperimentalRow(
             title = "Nao deixar o Aether morrer (keep-alive)",
