@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.material3.ExperimentalMaterialApi
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
@@ -38,6 +39,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
  * Tela da aba experimental do Aether. Concentra os switches para as funcionalidades
  * adicionais (baseadas no agent vScreen / Mika).
  */
+@OptIn(ExperimentalMaterialApi::class)
 class ExperimentalTabActivity : ComponentActivity() {
 
     private val keepAliveActive = MutableStateFlow(false)
