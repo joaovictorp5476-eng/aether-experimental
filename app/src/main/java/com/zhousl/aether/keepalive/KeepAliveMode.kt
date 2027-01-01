@@ -76,12 +76,8 @@ object KeepAliveMode {
             .setOngoing(true)
             .build()
 
-        ServiceCompat.startForeground(
-            service,
-            1,
-            notification,
-            androidx.core.app.ServiceCompat.FOREGROUND_SERVICE_TYPE_DATA_SYNC
-        )
+        // FOREGROUND_SERVICE_TYPE_DATA_SYNC = 0x4
+        ServiceCompat.startForeground(service, 1, notification, 0x4)
     }
 
     /** Inicializa o keep-alive no nivel da Application (chamado em AetherApplication.onCreate). */

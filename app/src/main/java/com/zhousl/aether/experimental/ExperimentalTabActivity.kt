@@ -13,27 +13,21 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.weight
-import androidx.compose.foundation.layout.Alignment as ComposeAlignment
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.unit.dp
 import androidx.compose.ui.platform.LocalContext
 import com.zhousl.aether.keepalive.KeepAliveMode
-import com.zhousl.aether.overlay.AccessibilityGate
 import com.zhousl.aether.overlay.FloatingBubbleService
 import com.zhousl.aether.phoneuse.PhoneUseAccessibilityService
-import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.collectAsStateWithLifecycle
 import kotlinx.coroutines.flow.MutableStateFlow
 
 /**
@@ -51,7 +45,7 @@ class ExperimentalTabActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
 
         keepAliveActive.value = KeepAliveMode.isBatteryOptimizationDisabled(this)
-        bubbleActive.value = FloatingBubbleService.canDrawOverlays(this)
+        bubbleActive.value = Settings.canDrawOverlays(this)
 
         setContent {
             val context = LocalContext.current
@@ -109,22 +103,19 @@ private fun ScaffoldExperimental(
     context: android.content.Context,
     onKeepAliveChanged: (Boolean) -> Unit,
     onBubbleChanged: (Boolean) -> Unit,
-    keepAliveActive: StateFlow<Boolean>,
-    bubbleActive: StateFlow<Boolean>,
+    keepAliveActive: kotlinx.coroutines.flow.StateFlow<Boolean>,
+    bubbleActive: kotlinx.coroutines.flow.StateFlow<Boolean>,
     accessibilityEnabled: Boolean,
     onOpenAccessibilitySettings: () -> Unit,
 ) {
-    val keepAlive by keepAliveActive.collectAsStateWithLifecycle(false)
-    val bubble by bubbleActive.collectAsStateWithLifecycle(false)
+    val keepAlive by keepAliveActive.collectAsState()
+    val bubble by bubbleActive.collectAsState()
 
     Column(
         modifier = Modifier.fillMaxSize().padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
-        TopAppBar(
-            title = { Text("Experimental") },
-            colors = MaterialTheme.colorScheme
-        )
+        TopAppBar(title = { Text("Experimental") })
 
         ExperimentalRow(
             title = "Nao deixar o Aether morrer (keep-alive)",
@@ -140,8 +131,6 @@ private fun ScaffoldExperimental(
             }
         )
 
-        Divider()
-
         ExperimentalRow(
             title = "Bolinha flutuante + Acessibilidade",
             subtitle = "Sobrepoe uma bolinha sobre outras apps para assumir/parar o agente; requer servico de acessibilidade",
@@ -156,8 +145,6 @@ private fun ScaffoldExperimental(
                 }
             }
         )
-
-        Divider()
 
         ExperimentalRow(
             title = "Tela virtual por Shizuku (background)",
@@ -179,17 +166,15 @@ private fun ExperimentalRow(
     permissionGranted: Boolean,
     onOpenSettings: () -> Unit,
 ) {
-    val canToggle = remember { permissionGranted }
     Row(
         modifier = Modifier.fillMaxWidth(),
-        verticalAlignment = ComposeAlignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(8.dp)
     ) {
-        Text(text = title, style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
+        Text(text = title, style = MaterialTheme.typography.titleMedium)
         Switch(
-            checked = checked && canToggle,
-            onCheckedChange = { if (canToggle) onCheckedChange(it) },
-            enabled = canToggle
+            checked = checked && permissionGranted,
+            onCheckedChange = { if (permissionGranted) onCheckedChange(it) },
+            enabled = permissionGranted
         )
     }
     Text(
@@ -198,19 +183,10 @@ private fun ExperimentalRow(
         color = MaterialTheme.colorScheme.onSurfaceVariant
     )
     if (!permissionGranted) {
-        androidx.compose.material3.TextButton(
+        TextButton(
             onClick = onOpenSettings,
-            modifier = Modifier.align(ComposeAlignment.Start)
         ) {
             Text("Conceder permissao")
         }
     }
 }
-
-@Composable
-private fun Divider() = androidx.compose.foundation.layout.Box(
-    modifier = Modifier
-        .fillMaxWidth()
-        .height(1.dp)
-        .background(MaterialTheme.colorScheme.outlineVariant)
-)
