@@ -14,7 +14,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.weight
-import androidx.compose.foundation.layout.Alignment
+import androidx.compose.foundation.layout.Alignment as ComposeAlignment
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
@@ -25,7 +25,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
-import androidx.compose.ui.Alignment as ComposeAlignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.platform.LocalContext
@@ -84,7 +83,7 @@ class ExperimentalTabActivity : ComponentActivity() {
     private fun toggleBubble(enabled: Boolean) {
         val intent = Intent(this, FloatingBubbleService::class.java)
         if (enabled) {
-            if (!FloatingBubbleService.canDrawOverlays(this)) {
+            if (!Settings.canDrawOverlays(this)) {
                 FloatingBubbleService.openOverlaySettings(this)
                 bubbleActive.value = false
                 return
@@ -124,7 +123,7 @@ private fun ScaffoldExperimental(
     ) {
         TopAppBar(
             title = { Text("Experimental") },
-            colors = MaterialTheme.colorScheme.topAppBarColors
+            colors = MaterialTheme.colorScheme
         )
 
         ExperimentalRow(

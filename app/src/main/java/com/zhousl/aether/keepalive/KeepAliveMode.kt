@@ -29,9 +29,8 @@ object KeepAliveMode {
     /** Verifica se a isencao de otimizacao de bateria ja foi concedida. */
     fun isBatteryOptimizationDisabled(context: Context): Boolean {
         return if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
-            val pm = context.packageManager
-            if (pm.checkSelfPermission(android.Manifest.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS)
-                != PackageManager.PERMISSION_GRANTED) {
+            if (context.checkSelfPermission(android.Manifest.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS)
+                != android.content.pm.PackageManager.PERMISSION_GRANTED) {
                 false
             } else {
                 val powerManager = context.getSystemService(Context.POWER_SERVICE) as android.os.PowerManager
@@ -81,7 +80,7 @@ object KeepAliveMode {
             service,
             1,
             notification,
-            ServiceCompat.FOREGROUND_SERVICE_TYPE_DATA_SYNC
+            androidx.core.app.ServiceCompat.FOREGROUND_SERVICE_TYPE_DATA_SYNC
         )
     }
 
